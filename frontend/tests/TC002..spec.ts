@@ -1,0 +1,13 @@
+import { test,expect} from '@playwright/test';
+test('Page Loads Successfully', async ({ page }) => {
+    await page.goto('http://localhost:5173/');
+    await page.getByRole('textbox', { name: 'Full name' }).click();
+    await page.getByRole('textbox', { name: 'Full name' }).fill('Muthan2');
+    await page.getByRole('textbox', { name: 'Email' }).click();
+    await page.getByRole('textbox', { name: 'Email' }).fill('work2@gmail.com');
+    await page.getByRole('textbox', { name: 'Password' }).click();
+    await page.getByRole('textbox', { name: 'Password' }).fill('GAME@12345');
+    await page.getByRole('checkbox', { name: 'Are you an admin?' }).check();
+    await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(await page.getByText('Your account has been created')).toBeVisible();
+});

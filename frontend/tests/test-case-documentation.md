@@ -2,8 +2,8 @@ TC001:
 Page Loads successfully
 Preconditions: none
 Post condititons: title must be visible
-Expected Result:
-Actual Result
+Expected Result: Pass
+Actual Result: Pass
 
 TC002:
 User can create an account successfully
