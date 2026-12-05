@@ -98,7 +98,9 @@ const ManageBooks = () => {
                 <td>{book.Author}</td>
                 <td>
                   <button
-                    onClick={() => navigate(`/admin/edit/${book.bookid}`)}
+                    onClick={() =>
+                      navigate(`/admin/edit/${encodeURIComponent(book.bookCode)}`)
+                    }
                     type="button"
                   >
                     Edit

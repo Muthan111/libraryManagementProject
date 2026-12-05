@@ -19,17 +19,17 @@ export class BookService {
     @InjectRepository(Book)
     private bookRepository: Repository<Book>,
     private dataSource: DataSource,
-    @InjectMetric('book_operations_total')
-    private readonly bookOperationsCounter: Counter<string>,
-    @InjectMetric('book_fetch_requests_total')
-    private readonly bookFetchRequestsCounter: Counter<string>,
-    @InjectMetric('http_errors_total')
-    private readonly httpErrorsCounter: Counter<string>,
+    // @InjectMetric('book_operations_total')
+    // private readonly bookOperationsCounter: Counter<string>,
+    // @InjectMetric('book_fetch_requests_total')
+    // private readonly bookFetchRequestsCounter: Counter<string>,
+    // @InjectMetric('http_errors_total')
+    // private readonly httpErrorsCounter: Counter<string>,
   ) {}
 
   // Returns books with a paginated response envelope.
   async findAll(page = 1, limit = 10) {
-    this.bookFetchRequestsCounter.inc();
+    // this.bookFetchRequestsCounter.inc();
 
     try {
       const validPage = Math.max(page, 1);
@@ -49,7 +49,7 @@ export class BookService {
         },
       };
     } catch (error) {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
       throw error;
     }
   }
@@ -57,7 +57,7 @@ export class BookService {
   // Creates a book, enforcing unique ISBN values and generating a book code.
   // BUG: Double-save pattern in create() (same issue as before)
   async create(bookData: CreateBookDto) {
-    this.bookOperationsCounter.inc();
+    // this.bookOperationsCounter.inc();
 
     try {
       return this.dataSource.transaction(async (manager) => {
@@ -79,7 +79,7 @@ export class BookService {
         return await bookRepository.save(enteredData);
       });
     } catch (error) {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
 
       if (
         error instanceof QueryFailedError &&
@@ -96,7 +96,7 @@ export class BookService {
 
   // Updates an existing book after confirming the target record exists.
   async update(bookCode: string, bookData: UpdateBookDto) {
-    this.bookOperationsCounter.inc();
+    // this.bookOperationsCounter.inc();
 
     try {
       const updatePayload: Partial<Book> = {};
@@ -132,7 +132,7 @@ export class BookService {
         where: { bookCode },
       });
     } catch (error) {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
 
       if (
         error instanceof QueryFailedError &&
@@ -148,7 +148,7 @@ export class BookService {
   // Deletes a book by id and reports success when the record is removed.
   // BUG: delete() does not check soft delete possibility
   async delete(bookid: number) {
-    this.bookOperationsCounter.inc();
+    // this.bookOperationsCounter.inc();
 
     try {
       const deleteResult = await this.bookRepository.delete({ bookid });
@@ -161,61 +161,61 @@ export class BookService {
         message: `Book with id ${bookid} deleted successfully`,
       };
     } catch (error) {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
       throw error;
     }
   }
 
   async findBookByName(name: string) {
-    this.bookFetchRequestsCounter.inc();
+    // this.bookFetchRequestsCounter.inc();
 
     try {
       return await this.bookRepository.findOne({
         where: { name },
       });
     } catch {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
       throw new NotFoundException('Error finding book by name');
     }
   }
 
   async findBookByCode(bookCode: string) {
-    this.bookFetchRequestsCounter.inc();
+    // this.bookFetchRequestsCounter.inc();
 
     try {
       return await this.bookRepository.findOne({
         where: { bookCode },
       });
     } catch {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
       throw new NotFoundException('Error finding book by code');
     }
   }
 
   // Finds a book by ISBN and surfaces a lookup error if one occurs.
   async findBookByISBN(ISBN: string) {
-    this.bookFetchRequestsCounter.inc();
+    // this.bookFetchRequestsCounter.inc();
 
     try {
       return await this.bookRepository.findOne({
         where: { ISBN },
       });
     } catch {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
       throw new NotFoundException('Error finding book by ISBN');
     }
   }
 
   // Finds a book by author name and surfaces a lookup error if one occurs.
   async findBookByAuthor(author: string) {
-    this.bookFetchRequestsCounter.inc();
+    // this.bookFetchRequestsCounter.inc();
 
     try {
       return await this.bookRepository.findOne({
         where: { Author: author },
       });
     } catch {
-      this.httpErrorsCounter.inc();
+      // this.httpErrorsCounter.inc();
       throw new NotFoundException('Error finding book by author');
     }
   }

@@ -36,5 +36,8 @@ describe("ManageBooks", () => {
     await waitFor(() =>
       expect(screen.getByText(/Book One/i)).toBeInTheDocument(),
     );
+
+    screen.getByRole("button", { name: "Edit" }).click();
+    expect(mockedNavigate).toHaveBeenCalledWith("/admin/edit/b1");
   });
 });

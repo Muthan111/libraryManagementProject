@@ -52,21 +52,26 @@ const EditBook = () => {
   // const decoded = token ? parseJwt(token) : null;
   // const customerCode = decoded?.customerCode;
   // const queryClient = useQueryClient();
-  const { id } = useParams<{ id: string }>();
+  const { bookCode } = useParams<{ bookCode: string }>();
 
   const navigate = useNavigate();
 
   const [state, dispatch] = useReducer(reducer, initialState);
 
   const { data: book, isLoading } = useQuery({
-    queryKey: ["book", id],
-    enabled: !!id,
+    queryKey: ["book", bookCode],
+    enabled: !!bookCode,
     queryFn: async () => {
-      const response = await fetch(`${baseAPI}/book/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
+      if (!bookCode) throw new Error("Missing book code");
+
+      const response = await fetch(
+        `${baseAPI}/book/${encodeURIComponent(bookCode)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      });
+      );
       if (!response.ok) {
         throw new Error("Failed to fetch book");
       }
@@ -92,26 +97,29 @@ const EditBook = () => {
   }, [book]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!id) return;
+    if (!bookCode) return;
     dispatch({
       type: "SET_SUBMITTING",
       payload: true,
     });
 
     try {
-      const res = await fetch(`${baseAPI}/book/${id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
+      const res = await fetch(
+        `${baseAPI}/book/${encodeURIComponent(bookCode)}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify({
+            name: state.name,
+            Author: state.Author,
+            ISBN: state.ISBN,
+            bookCode: state.bookCode,
+          }),
         },
-        body: JSON.stringify({
-          name: state.name,
-          Author: state.Author,
-          ISBN: state.ISBN,
-          bookCode: state.bookCode,
-        }),
-      });
+      );
 
       if (!res.ok) {
         const err = await res.text();

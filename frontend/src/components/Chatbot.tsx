@@ -94,7 +94,7 @@ export default function Chatbot() {
         },
       ]);
       timeoutRef.current = null;
-    }, 15000);
+    }, 60000);
   };
 
   return (
