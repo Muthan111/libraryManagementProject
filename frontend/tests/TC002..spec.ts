@@ -1,5 +1,5 @@
 import { test,expect} from '@playwright/test';
-test('Page Loads Successfully', async ({ page }) => {
+test('User can create an account', async ({ page }) => {
     await page.goto('http://localhost:5173/');
     await page.getByRole('textbox', { name: 'Full name' }).click();
     await page.getByRole('textbox', { name: 'Full name' }).fill('Muthan3');
