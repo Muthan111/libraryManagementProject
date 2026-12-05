@@ -44,7 +44,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/add" element={<AddBook />} />
-        <Route path="/admin/edit/:id" element={<EditBook />} />
+        <Route path="/admin/edit/:bookCode" element={<EditBook />} />
       </Routes>
     </div>
   );
