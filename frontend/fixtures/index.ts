@@ -2,18 +2,26 @@ import { test as base, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page';
 import { NavBar } from '../components/nar-bar.component';
 import { ApiClient } from '../api/api-client';
-import { UserFactory,User } from '../data/factories/user.factory';
+import { UserFactory,User, createWebsiteUser } from '../data/factories/user.factory';
+import {Homepage} from '../pages/Homepage.page';
 type Fixtures = {
   loginPage: LoginPage;
+  Homepage: Homepage;
   navBar: NavBar;
   api: ApiClient;
   user: User;
+  websiteUser: createWebsiteUser;
   createdUser: User;
+  createNewWebsiteUser: createWebsiteUser;
 };
 
 export const test = base.extend<Fixtures>({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+
+  Homepage: async ({ page }, use) => {
+    await use(new Homepage(page));
   },
 
   api: async ({ request }, use) => {
@@ -22,12 +30,19 @@ export const test = base.extend<Fixtures>({
   user: async ({}, use) => {
     await use(UserFactory.standard());
   },
-  // Seeded via API before the test, deleted after it, even if the test fails.
+  websiteUser: async({},use) =>
+{
+  await use(UserFactory.createWebsiteUser());
+},  // Seeded via API before the test, deleted after it, even if the test fails.
   createdUser: async ({ api, user }, use) => {
     const created = await api.createUser(user);
     await use(created);
     await api.deleteUser(created.customerCode);
   },
+
+  createNewWebsiteUser: async ({ websiteUser }, use) => {
+    await use(websiteUser);
+  }
 });
 
 export { expect };
