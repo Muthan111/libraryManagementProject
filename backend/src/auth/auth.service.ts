@@ -16,12 +16,12 @@ export class AuthService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly jwtService: JwtService,
-    // @InjectMetric('auth_requests_total')
-    // private readonly authRequestsCounter: Counter<string>,
-    // @InjectMetric('auth_failures_total')
-    // private readonly authFailuresCounter: Counter<string>,
-    // @InjectMetric('active_users')
-    // private readonly activeUsersGauge: Gauge<string>,
+    @InjectMetric('auth_requests_total')
+    private readonly authRequestsCounter: Counter<string>,
+    @InjectMetric('auth_failures_total')
+    private readonly authFailuresCounter: Counter<string>,
+    @InjectMetric('active_users')
+    private readonly activeUsersGauge: Gauge<string>,
   ) {}
 
   // Validates user credentials and returns a sanitized user object on success.
@@ -29,7 +29,7 @@ export class AuthService {
     email: string,
     password: string,
   ): Promise<AuthUser | null> {
-    // this.authRequestsCounter.inc();
+    this.authRequestsCounter.inc();
 
     try {
       const user = await this.userRepository.findOne({ where: { email } });
@@ -44,7 +44,7 @@ export class AuthService {
         throw new UnauthorizedException('Invalid credentials');
       }
 
-      // this.activeUsersGauge.inc();
+      this.activeUsersGauge.inc();
 
       return {
         id: user.id,
@@ -54,7 +54,7 @@ export class AuthService {
         role: user.role,
       };
     } catch (error) {
-      // this.authFailuresCounter.inc();
+      this.authFailuresCounter.inc();
       throw error;
     }
   }

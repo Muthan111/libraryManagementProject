@@ -3,20 +3,23 @@ import { Injectable, RequestTimeoutException } from '@nestjs/common';
 @Injectable()
 export class TimeoutService {
   async withTimeout<T>(
-    operation: () => Promise<T>,
+    operation: (() => Promise<T>) | Promise<T>,
     timeoutMs: number,
     operationName: string,
   ): Promise<T> {
+    const operationPromise =
+      typeof operation === 'function' ? operation() : operation;
+
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         reject(
           new RequestTimeoutException(
-            `The ${operationName} exceeded ${timeoutMs}ms`,
+            `The ${operationName} exceeded the ${timeoutMs}ms timeout.`,
           ),
         );
       }, timeoutMs);
 
-      operation()
+      operationPromise
         .then((result) => {
           clearTimeout(timer);
           resolve(result);
