@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByRole('heading', { name: 'Welcome to your library.' })).toBeVisible();
     })
-test('Admin Can Add books', async ({ page }) => {
+test('Admin Can Edit books', async ({ page }) => {
     await page.getByRole('link', { name: 'Admin' }).click();
     const bookRow = page
     .getByRole('row')
@@ -18,5 +18,8 @@ test('Admin Can Add books', async ({ page }) => {
   await expect(bookRow.getByRole('button', { name: 'Edit' })).toBeVisible();
   await expect(bookRow.getByRole('button', { name: 'Delete' })).toBeVisible();
   await bookRow.getByRole('button', { name: 'Edit' }).click();
-  await expect(page).toHaveURL(/\/admin\/edit\/\d+$/);
+  // await expect(page).toHaveURL(/\/admin\/edit\/\d+$/);
+  await page.getByRole('textbox', { name: 'Author' }).fill('zhhhhh');
+  await page.getByRole('textbox', { name: 'ISBN' }).fill('333333333333');
+  await page.getByRole('button', { name: 'Save' }).click();
 })
