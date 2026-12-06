@@ -116,7 +116,6 @@ const EditBook = () => {
             name: state.name,
             Author: state.Author,
             ISBN: state.ISBN,
-            bookCode: state.bookCode,
           }),
         },
       );
@@ -196,13 +195,7 @@ const EditBook = () => {
           <input
             id="BookCode"
             value={state.bookCode}
-            onChange={(e) =>
-              dispatch({
-                type: "SET_FIELD",
-                field: "bookCode",
-                value: e.target.value,
-              })
-            }
+            readOnly
           />
         </div>
 

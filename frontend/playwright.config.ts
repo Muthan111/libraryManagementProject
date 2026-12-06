@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-
+import { env } from './config/env';
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -29,7 +29,10 @@ export default defineConfig({
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    baseURL: env.baseURL,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   webServer: {
     command: 'npm run dev -- --host 0.0.0.0',

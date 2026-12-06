@@ -53,7 +53,14 @@ describe("EditBook", () => {
     expect((globalThis as any).fetch).toHaveBeenNthCalledWith(
       2,
       expect.stringContaining("/book/BKX"),
-      expect.objectContaining({ method: "PATCH" }),
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify({
+          name: "Updated",
+          Author: "A",
+          ISBN: "789",
+        }),
+      }),
     );
   });
 });
