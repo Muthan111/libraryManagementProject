@@ -51,6 +51,20 @@ jobs:
   frontend-e2e:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: library_db
+          MYSQL_ROOT_PASSWORD: Game@12345
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pGame@12345"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     defaults:
       run:
         working-directory: frontend
@@ -71,6 +85,40 @@ jobs:
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
+
+      - name: Start backend and seed test data
+        working-directory: backend
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: root
+          DB_PASSWORD: Game@12345
+          DB_NAME: library_db
+          JWT_SECRET: secret
+          SESSION_SECRET: secret
+        run: |
+          npm ci
+          npm run build
+          npm run start:prod > backend.log 2>&1 &
+          echo $! > /tmp/library-backend.pid
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              cat backend.log
+              exit 1
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"CI Admin","email":"muadthaha@gmail.com","password":"Game@12345","role":"admin"}' \
+            http://127.0.0.1:3000/user
+          curl --fail --silent --show-error \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"aa","Author":"CI Author","ISBN":"333333333333","status":"available"}' \
+            http://127.0.0.1:3000/book
 
       - name: Run Playwright tests
         run: npm run test:e2e

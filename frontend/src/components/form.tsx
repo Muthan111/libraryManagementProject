@@ -61,7 +61,7 @@ const Form = () => {
           name: formData.name.trim(),
           email: formData.email.trim(),
           password: formData.password,
-          role: formData.isAdmin ? "ADMIN" : "MEMBER",
+          role: formData.isAdmin ? "admin" : "member",
         }),
       });
 
