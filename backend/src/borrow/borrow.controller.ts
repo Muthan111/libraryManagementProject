@@ -20,7 +20,7 @@ export class BorrowController {
   constructor(private readonly borrowService: BorrowService) {}
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth('access-token')
-  @Roles(Role.MEMBER)
+  @Roles(Role.MEMBER, Role.ADMIN)
   @ApiOperation({ summary: 'borrow Books' })
   @ApiBody({
     type: BorrowBookDto,
@@ -41,7 +41,7 @@ export class BorrowController {
   }
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth('access-token')
-  @Roles(Role.MEMBER)
+  @Roles(Role.MEMBER, Role.ADMIN)
   @ApiOperation({ summary: 'Return book' })
   @ApiBody({ type: ReturnBookDto })
   @ApiResponse({ status: 200, description: 'Book returned successfully.' })
@@ -59,7 +59,7 @@ export class BorrowController {
   }
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth('access-token')
-  @Roles(Role.MEMBER)
+  @Roles(Role.MEMBER, Role.ADMIN)
   @ApiOperation({ summary: 'Return book' })
   @ApiParam({ name: 'id', type: 'string' })
   @ApiResponse({

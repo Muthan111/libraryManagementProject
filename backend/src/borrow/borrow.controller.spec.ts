@@ -4,6 +4,8 @@ import { ReturnBookDto } from './return-book.dto';
 import { BorrowController } from './borrow.controller';
 import { BorrowStatus } from './borrow.entity';
 import { BorrowService } from './borrow.service';
+import { ROLES_KEY } from '../user/role.decorator';
+import { Role } from '../user/user.enum';
 
 describe('BorrowController', () => {
   let controller: BorrowController;
@@ -60,6 +62,13 @@ describe('BorrowController', () => {
   });
 
   describe('returnBook', () => {
+    it('should allow members and admins', () => {
+      expect(Reflect.getMetadata(ROLES_KEY, controller.returnBook)).toEqual([
+        Role.MEMBER,
+        Role.ADMIN,
+      ]);
+    });
+
     it('should pass the dto to the service and return the result', async () => {
       const dto: ReturnBookDto = { borrowCode: 'BOR-0001-0004' } as any;
       const returnedBorrow = {
@@ -88,6 +97,13 @@ describe('BorrowController', () => {
   });
 
   describe('getUserBorrows', () => {
+    it('should allow members and admins', () => {
+      expect(Reflect.getMetadata(ROLES_KEY, controller.getUserBorrows)).toEqual([
+        Role.MEMBER,
+        Role.ADMIN,
+      ]);
+    });
+
     it('should pass the user id to the service', async () => {
       const borrows = [
         {

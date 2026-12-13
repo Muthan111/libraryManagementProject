@@ -4,9 +4,13 @@ import { NavBar } from '../components/nar-bar.component';
 import { ApiClient } from '../api/api-client';
 import { UserFactory,User, createWebsiteUser } from '../data/factories/user.factory';
 import {Homepage} from '../pages/Homepage.page';
+import { AdminPage } from '../pages/Admin.page';
+import {userCredentials} from '../components/userCred.component';
 type Fixtures = {
   loginPage: LoginPage;
   Homepage: Homepage;
+  AdminPage: AdminPage;
+  userCredentials: userCredentials;
   navBar: NavBar;
   api: ApiClient;
   user: User;
@@ -22,6 +26,12 @@ export const test = base.extend<Fixtures>({
 
   Homepage: async ({ page }, use) => {
     await use(new Homepage(page));
+  },
+  AdminPage: async ({ page }, use) => {
+    await use(new AdminPage(page));
+  },
+  userCredentials: async ({}, use) => {
+    await use(userCredentials.fromEnv());
   },
 
   api: async ({ request }, use) => {

@@ -24,4 +24,10 @@ export class LoginPage {
     await this.passwordInput.fill(user.password);
     await this.submitButton.click();
   }
+
+  async signInWithCredentials(email: string, password: string) {
+    await this.email.fill(email);
+    await this.passwordInput.fill(password);
+    await this.submitButton.click();
+  }
 }
