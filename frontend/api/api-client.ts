@@ -11,18 +11,24 @@ export class ApiClient {
   ) {}
 
   async createUser(user: User): Promise<User> {
-    const { name, email, password, role } = user;
-    const res = await this.request.post(`${this.baseUrl}/user`, {
-      data: { name, email, password, role },
+    if (user.role !== 'member') {
+      throw new Error('Public registration only supports member accounts.');
+    }
+
+    const { name, email, password } = user;
+    const res = await this.request.post(`${this.baseUrl}/user/register`, {
+      data: { name, email, password },
     });
     if (!res.ok()) {
       throw new Error(`createUser failed with ${res.status()}`);
     }
-    const body: { id: number; customerCode: string } = await res.json();
+    const body: { id: number; customerCode: string; role: 'member' } =
+      await res.json();
     return {
       ...user,
       id: body.id.toString(),
       customerCode: body.customerCode,
+      role: body.role,
     };
   }
 
@@ -32,13 +38,12 @@ export class ApiClient {
     );
   }
   async createWebsiteUser(user: createWebsiteUser): Promise<User> {
-    const { fullName, email, password, isAdmin } = user;
-    const res = await this.request.post(`${this.baseUrl}/user`, {
+    const { fullName, email, password } = user;
+    const res = await this.request.post(`${this.baseUrl}/user/register`, {
       data: {
         name: fullName,
         email,
         password,
-        role: isAdmin ? 'admin' : 'member',
       },
     });
     if (!res.ok()) {
@@ -49,7 +54,7 @@ export class ApiClient {
       name: string;
       email: string;
       password: string;
-      role: 'member' | 'admin';
+      role: 'member';
       customerCode: string;
     } = await res.json();
 

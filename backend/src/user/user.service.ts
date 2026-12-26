@@ -16,8 +16,10 @@ import {
   Repository,
 } from 'typeorm';
 import { CreateUserDto } from './createUser.dto';
+import { CreateMemberDto } from './createMember.dto';
 import { UpdateUserDto } from './updateUser.dto';
 import { User } from './user.entity';
+import { Role } from './user.enum';
 
 @Injectable()
 // BUG: inconsistent ID usage vs customerCode usage
@@ -113,6 +115,10 @@ export class UserService {
 
       throw error;
     }
+  }
+
+  createMember(userData: CreateMemberDto) {
+    return this.create({ ...userData, role: Role.MEMBER });
   }
 
   // Updates a user by customer code, hashing a new password when provided.

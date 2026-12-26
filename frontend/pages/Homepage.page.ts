@@ -7,7 +7,6 @@ export class Homepage {
     private readonly fullNameInput: Locator;
     private readonly emailInput: Locator;
     private readonly passwordInput: Locator;
-    private readonly isAdminCheckbox: Locator;
     private readonly signUpButton: Locator
 
     constructor(private readonly page: Page) {
@@ -16,7 +15,6 @@ export class Homepage {
         this.fullNameInput = page.getByRole('textbox', { name: 'Full Name' });
         this.emailInput = page.getByRole('textbox', { name: 'Email' });
         this.passwordInput = page.getByRole('textbox', { name: 'Password' });
-        this.isAdminCheckbox = page.getByRole('checkbox', { name: 'Admin' });
         this.signUpButton = page.getByRole('button', { name: 'Create account' });
     }
     async navigateToHome(): Promise<void> {
@@ -26,7 +24,6 @@ export class Homepage {
     await this.fullNameInput.fill(websiteUser.fullName);
     await this.emailInput.fill(websiteUser.email);
     await this.passwordInput.fill(websiteUser.password);
-    await this.isAdminCheckbox.check();
     await this.signUpButton.click();
   }
 }

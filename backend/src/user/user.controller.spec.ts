@@ -18,6 +18,7 @@ describe('UserController', () => {
   let service: {
     findAll: jest.Mock;
     create: jest.Mock;
+    createMember: jest.Mock;
     update: jest.Mock;
     findUserByCustomerCode: jest.Mock;
     deleteAll: jest.Mock;
@@ -28,6 +29,7 @@ describe('UserController', () => {
     service = {
       findAll: jest.fn(),
       create: jest.fn(),
+      createMember: jest.fn(),
       update: jest.fn(),
       findUserByCustomerCode: jest.fn(),
       deleteAll: jest.fn(),
@@ -134,6 +136,38 @@ describe('UserController', () => {
       service.create.mockRejectedValue(new Error('Create failed'));
 
       await expect(controller.createUser(dto)).rejects.toThrow('Create failed');
+    });
+  });
+
+  describe('registerMember', () => {
+    it('creates a member using the member registration service', async () => {
+      const dto = {
+        name: 'Bob',
+        email: 'bob@example.com',
+        password: 'secret',
+      };
+      service.createMember.mockResolvedValue({ ...dto, role: Role.MEMBER });
+
+      await expect(controller.registerMember(dto)).resolves.toEqual({
+        ...dto,
+        role: Role.MEMBER,
+      });
+      expect(service.createMember).toHaveBeenCalledWith(dto);
+    });
+
+    it('leaves public registration unguarded and protects user creation for admins', () => {
+      expect(
+        Reflect.getMetadata(
+          '__guards__',
+          UserController.prototype.registerMember,
+        ),
+      ).toBeUndefined();
+      expect(
+        Reflect.getMetadata('__guards__', UserController.prototype.createUser),
+      ).toEqual(expect.any(Array));
+      expect(
+        Reflect.getMetadata('roles', UserController.prototype.createUser),
+      ).toEqual([Role.ADMIN]);
     });
   });
 

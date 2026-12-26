@@ -13,7 +13,6 @@ export interface createWebsiteUser {
   fullName: string;
   email: string;
   password: string;
-  isAdmin: boolean;
 }
 
 export const UserFactory = {
@@ -48,7 +47,6 @@ export const UserFactory = {
       fullName: `User ${suffix}`,
       password: 'Test!12345',
       email: `user_${suffix}@example.test`,
-      isAdmin: true,
       ...overrides,
     };
   }

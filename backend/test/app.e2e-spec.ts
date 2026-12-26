@@ -462,35 +462,54 @@ describe('Library API (e2e)', () => {
   });
 
   describe('auth', () => {
-    it('registers an admin user', async () => {
-      const response = await request(app.getHttpServer())
-        .post('/user')
-        .send({
+    it('provisions an admin user for trusted test setup', async () => {
+      const response = await app.get(UserService).create({
           name: 'Admin User',
           email: 'admin@test.com',
           password: 'password123',
           role: Role.ADMIN,
-        })
-        .expect(201);
+        });
 
-      expect(response.body.email).toBe('admin@test.com');
-      expect(response.body.customerCode).toMatch(/^CUS-/);
-      expect(response.body.password).not.toBe('password123');
+      expect(response.email).toBe('admin@test.com');
+      expect(response.customerCode).toMatch(/^CUS-/);
+      expect(response.password).not.toBe('password123');
     });
 
     it('registers a member user', async () => {
       const response = await request(app.getHttpServer())
-        .post('/user')
+        .post('/user/register')
         .send({
           name: 'Member User',
           email: 'member@test.com',
           password: 'password123',
-          role: Role.MEMBER,
         })
         .expect(201);
 
       memberCode = response.body.customerCode;
       expect(memberCode).toMatch(/^CUS-/);
+      expect(response.body.role).toBe(Role.MEMBER);
+    });
+
+    it('rejects public admin role assignment and unauthenticated admin creation', async () => {
+      await request(app.getHttpServer())
+        .post('/user/register')
+        .send({
+          name: 'Attacker',
+          email: 'attacker@test.com',
+          password: 'password123',
+          role: Role.ADMIN,
+        })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .post('/user')
+        .send({
+          name: 'Attacker',
+          email: 'attacker2@test.com',
+          password: 'password123',
+          role: Role.ADMIN,
+        })
+        .expect(401);
     });
 
     it('logs in users and returns JWTs', async () => {

@@ -1,24 +1,10 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum } from 'class-validator';
 import { Role } from './user.enum';
 import { ApiProperty } from '@nestjs/swagger';
-export class CreateUserDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  name: string;
+import { CreateMemberDto } from './createMember.dto';
 
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  email: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  password: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
+export class CreateUserDto extends CreateMemberDto {
+  @ApiProperty({ enum: Role })
+  @IsEnum(Role)
   role: Role;
 }

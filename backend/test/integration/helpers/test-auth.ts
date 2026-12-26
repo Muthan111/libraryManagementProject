@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
+import { UserService } from '../../../src/user/user.service';
 import { Role } from '../../../src/user/user.enum';
 
 type UserSeedInput = {
@@ -15,12 +16,24 @@ export async function registerUser(
 ) {
   const password = input.password ?? 'password123';
 
-  const response = await request(app.getHttpServer()).post('/user').send({
-    name: input.name,
-    email: input.email,
-    password,
-    role: input.role,
-  });
+  const response =
+    input.role === Role.ADMIN
+      ? {
+          status: 201,
+          body: await app.get(UserService).create({
+            name: input.name,
+            email: input.email,
+            password,
+            role: input.role,
+          }),
+        }
+      : await request(app.getHttpServer())
+          .post('/user/register')
+          .send({
+            name: input.name,
+            email: input.email,
+            password,
+          });
 
   return {
     password,

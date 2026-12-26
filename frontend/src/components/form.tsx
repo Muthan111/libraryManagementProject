@@ -3,7 +3,6 @@ const initialForm = {
   name: "",
   email: "",
   password: "",
-  isAdmin: false,
 };
 
 const validateEmail = (email: string) => {
@@ -52,7 +51,7 @@ const Form = () => {
     const API_BASE = import.meta.env.VITE_BASE_API;
 
     try {
-      const response = await fetch(`${API_BASE}/user`, {
+      const response = await fetch(`${API_BASE}/user/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -61,7 +60,6 @@ const Form = () => {
           name: formData.name.trim(),
           email: formData.email.trim(),
           password: formData.password,
-          role: formData.isAdmin ? "admin" : "member",
         }),
       });
 
@@ -136,15 +134,6 @@ const Form = () => {
             onChange={handleChange}
             required
           />
-          <label htmlFor="isAdmin">Are you an admin?</label>
-          <input
-            id="isAdmin"
-            name="isAdmin"
-            type="checkbox"
-            checked={formData.isAdmin}
-            onChange={handleChange}
-          />
-
           <button
             className="primary-button"
             type="submit"

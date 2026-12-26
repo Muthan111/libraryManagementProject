@@ -315,6 +315,40 @@ describe('UserService', () => {
     });
   });
 
+  describe('createMember', () => {
+    it('always assigns the member role', async () => {
+      const createdUser = buildUser({
+        name: 'Charlie',
+        email: 'charlie@example.com',
+        password: 'hashed-password',
+        customerCode: 'CUS-ABCD-1234',
+        role: Role.MEMBER,
+      });
+
+      transactionRepository.findOne.mockResolvedValue(null);
+      jest.spyOn(bcrypt, 'hash').mockResolvedValue('hashed-password' as never);
+      (generateCode as jest.Mock).mockReturnValue('CUS-ABCD-1234');
+      transactionRepository.create.mockReturnValue(createdUser);
+      transactionRepository.save.mockResolvedValue(createdUser);
+
+      const signupData = {
+        name: 'Charlie',
+        email: 'charlie@example.com',
+        password: 'secret',
+        role: Role.ADMIN,
+      };
+      await service.createMember(signupData);
+
+      expect(transactionRepository.create).toHaveBeenCalledWith({
+        name: 'Charlie',
+        email: 'charlie@example.com',
+        password: 'hashed-password',
+        role: Role.MEMBER,
+        customerCode: 'CUS-ABCD-1234',
+      });
+    });
+  });
+
   describe('update', () => {
     it('should update user with password hashing', async () => {
       const updatedUser = buildUser({ password: 'hashed' });

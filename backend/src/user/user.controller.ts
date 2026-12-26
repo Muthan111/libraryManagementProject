@@ -19,6 +19,7 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { CreateUserDto } from './createUser.dto';
+import { CreateMemberDto } from './createMember.dto';
 import { UpdateUserDto } from './updateUser.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../user/role.decorator';
@@ -26,11 +27,7 @@ import { RolesGuard } from '../user/role.guard';
 import { Role } from '../user/user.enum';
 import { ParseIntPipe } from '@nestjs/common';
 @Controller('user')
-// BUG: 2. ❗ Inconsistent route naming (REST design issue)- SOLVED
-// BUG: 3. ❗ Bug in Swagger parameter naming mismatch-SOLVED
-// BUG: 5. ❗ Missing authentication/authorization entirely - SOLVED
-// BUG: 6. ❗ No validation pipe at controller level awareness-SOLVED
-// BUG: 8. ❗ Mixed naming styles (camelCase vs kebab-case)-SOLVED
+
 // BUG: 9 Business logic leaks into controller via Swagger schema
 export class UserController {
   // Injects user management operations for the user endpoints.
@@ -63,18 +60,36 @@ export class UserController {
     return this.userService.findAll(Number(page), Number(limit));
   }
   // BUG: ❗ Overly verbose Swagger schemas (duplication risk)- solved
-  @ApiOperation({ summary: 'Create Users' })
+  @ApiOperation({ summary: 'Create a user (admin only)' })
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'User created successfully.' })
+  @ApiResponse({ status: 400, description: 'Bad Request.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @ApiResponse({
+    status: 409,
+    description: 'User with the same email already exists.',
+  })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth('access-token')
+  @Roles(Role.ADMIN)
+  // Creates a new user from the submitted registration data.
+  @Post()
+  createUser(@Body() data: CreateUserDto) {
+    return this.userService.create(data);
+  }
+
+  @ApiOperation({ summary: 'Register a library member' })
+  @ApiBody({ type: CreateMemberDto })
+  @ApiResponse({ status: 201, description: 'Member registered successfully.' })
   @ApiResponse({ status: 400, description: 'Bad Request.' })
   @ApiResponse({
     status: 409,
     description: 'User with the same email already exists.',
   })
-  // Creates a new user from the submitted registration data.
-  @Post()
-  createUser(@Body() data: CreateUserDto) {
-    return this.userService.create(data);
+  @Post('register')
+  registerMember(@Body() data: CreateMemberDto) {
+    return this.userService.createMember(data);
   }
   @UseGuards(JwtAuthGuard, RolesGuard)
   @ApiBearerAuth('access-token')

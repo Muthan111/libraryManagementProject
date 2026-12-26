@@ -28,27 +28,26 @@ describe('Auth integration', () => {
     await closeIntegrationApp(app);
   });
 
-  it('registers a user, rejects duplicates, and logs in successfully', async () => {
+  it('registers a member, rejects duplicates, and logs in successfully', async () => {
     const createResponse = await request(app.getHttpServer())
-      .post('/user')
+      .post('/user/register')
       .send({
-        name: 'Admin User',
-        email: 'admin.integration@test.com',
+        name: 'Member User',
+        email: 'member.integration@test.com',
         password: 'password123',
-        role: Role.ADMIN,
       });
 
     expect(createResponse.status).toBe(201);
     expect(createResponse.body.customerCode).toMatch(/^CUS-/);
     expect(createResponse.body.password).not.toBe('password123');
+    expect(createResponse.body.role).toBe(Role.MEMBER);
 
     const duplicateResponse = await request(app.getHttpServer())
-      .post('/user')
+      .post('/user/register')
       .send({
-        name: 'Admin User',
-        email: 'admin.integration@test.com',
+        name: 'Member User',
+        email: 'member.integration@test.com',
         password: 'password123',
-        role: Role.ADMIN,
       });
 
     expect(duplicateResponse.status).toBe(409);
@@ -56,7 +55,7 @@ describe('Auth integration', () => {
     const loginResponse = await request(app.getHttpServer())
       .post('/auth/login')
       .send({
-        email: 'admin.integration@test.com',
+        email: 'member.integration@test.com',
         password: 'password123',
       });
 
@@ -71,12 +70,35 @@ describe('Auth integration', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('rejects public role assignment and protects admin user creation', async () => {
+    const roleEscalationResponse = await request(app.getHttpServer())
+      .post('/user/register')
+      .send({
+        name: 'Attacker',
+        email: 'attacker.integration@test.com',
+        password: 'password123',
+        role: Role.ADMIN,
+      });
+
+    expect(roleEscalationResponse.status).toBe(400);
+
+    const adminCreationResponse = await request(app.getHttpServer())
+      .post('/user')
+      .send({
+        name: 'Attacker',
+        email: 'attacker2.integration@test.com',
+        password: 'password123',
+        role: Role.ADMIN,
+      });
+
+    expect(adminCreationResponse.status).toBe(401);
+  });
+
   it('rejects invalid credentials and invalid payloads', async () => {
-    await request(app.getHttpServer()).post('/user').send({
+    await request(app.getHttpServer()).post('/user/register').send({
       name: 'Member User',
       email: 'member.integration@test.com',
       password: 'password123',
-      role: Role.MEMBER,
     });
 
     const invalidCredentialsResponse = await request(app.getHttpServer())
@@ -89,11 +111,10 @@ describe('Auth integration', () => {
     expect(invalidCredentialsResponse.status).toBe(401);
 
     const invalidPayloadResponse = await request(app.getHttpServer())
-      .post('/user')
+      .post('/user/register')
       .send({
         email: 'missing-name@test.com',
         password: 'password123',
-        role: Role.MEMBER,
         extraField: 'should-be-blocked',
       });
 
